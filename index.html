@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MATRIX Store | FiveM Scripts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-2: #0a1022;
+      --panel: rgba(10, 16, 35, 0.72);
+      --panel-strong: rgba(10, 16, 35, 0.92);
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #f8fbff;
+      --muted: #9aa8cf;
+      --cyan: #00eaff;
+      --blue: #1d8fff;
+      --purple: #8b5cf6;
+      --pink: #ff2d95;
+      --green: #2ee58d;
+      --gold: #ffd166;
+      --red: #ff3b58;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+      --radius: 26px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(0, 234, 255, 0.16), transparent 18%),
+        radial-gradient(circle at 90% 0%, rgba(139, 92, 246, 0.18), transparent 22%),
+        radial-gradient(circle at 50% 100%, rgba(255, 45, 149, 0.12), transparent 28%),
+        linear-gradient(140deg, #020617 0%, #050816 40%, #071126 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 38px 38px;
+      opacity: 0.4;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 95%);
+      pointer-events: none;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+      animation: float 11s ease-in-out infinite alternate;
+    }
+
+    .orb.one {
+      width: 220px;
+      height: 220px;
+      background: rgba(0, 234, 255, 0.15);
+      top: 6%;
+      left: 4%;
+    }
+
+    .orb.two {
+      width: 280px;
+      height: 280px;
+      background: rgba(139, 92, 246, 0.18);
+      top: 32%;
+      right: -40px;
+      animation-duration: 14s;
+    }
+
+    .orb.three {
+      width: 200px;
+      height: 200px;
+      background: rgba(255, 45, 149, 0.12);
+      bottom: 2%;
+      left: 28%;
+      animation-duration: 9s;
+    }
+
+    .container {
+      width: min(1220px, calc(100% - 28px));
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass {
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .navbar {
+      position: sticky;
+      top: 16px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 18px auto 22px;
+      padding: 14px 18px;
+      border-radius: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(0,234,255,0.22), rgba(139,92,246,0.26));
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 0 24px rgba(0, 234, 255, 0.12);
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-text h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand-text p {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav-links a,
+    .nav-cta {
+      text-decoration: none;
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      transition: 0.25s ease;
+      border: 1px solid transparent;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(255,255,255,0.08);
+    }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #04111f;
+      box-shadow: 0 10px 24px rgba(0, 234, 255, 0.22);
+      white-space: nowrap;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 22px;
+      align-items: stretch;
+      margin-bottom: 26px;
+    }
+
+    .hero-main {
+      border-radius: 34px;
+      padding: 34px;
+      min-height: 560px;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(0,234,255,0.12), transparent 22%),
+        linear-gradient(315deg, rgba(139,92,246,0.16), transparent 30%),
+        rgba(10, 16, 35, 0.76);
+    }
+
+    .hero-main::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(255, 45, 149, 0.14), transparent 20%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(139,92,246,0.14);
+      border: 1px solid rgba(139,92,246,0.3);
+      color: #ddd6fe;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(42px, 7vw, 76px);
+      line-height: 0.95;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      max-width: 720px;
+      letter-spacing: -0.04em;
+    }
+
+    h1 span {
+      color: var(--cyan);
+      text-shadow: 0 0 18px rgba(0,234,255,0.38);
+    }
+
+    .lead {
+      font-size: 16px;
+      line-height: 1.85;
+      color: #c8d3f0;
+      max-width: 620px;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 22px;
+      border-radius: 16px;
+      text-decoration: none;
+      font-weight: 800;
+      transition: 0.25s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #04111f;
+      box-shadow: 0 12px 28px rgba(0, 234, 255, 0.24);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(255,255,255,0.08);
+      color: #fff;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      max-width: 680px;
+    }
+
+    .stat {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(7, 12, 27, 0.8);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .stat strong {
+      display: block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 26px;
+      margin-bottom: 6px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .hero-side {
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .vip-card,
+    .preview-card {
+      border-radius: 30px;
+      padding: 26px;
+    }
+
+    .vip-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .vip-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.28);
+      color: #ffe8a3;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .vip-card h3,
+    .preview-card h3,
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 0.03em;
+    }
+
+    .vip-card h3 {
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    .vip-card p,
+    .preview-card p {
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .price-box {
+      margin: 20px 0 18px;
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .price-box strong {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 42px;
+      color: #fff;
+      text-shadow: 0 0 18px rgba(255, 209, 102, 0.14);
+    }
+
+    .price-box span {
+      color: var(--muted);
+      text-decoration: line-through;
+      font-size: 14px;
+      margin-bottom: 7px;
+    }
+
+    .vip-list {
+      display: grid;
+      gap: 10px;
+      margin: 18px 0 22px;
+    }
+
+    .vip-list li {
+      list-style: none;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      color: #dbe6ff;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .vip-list li::before {
+      content: "✔";
+      color: var(--green);
+      font-weight: 900;
+      margin-top: 1px;
+    }
+
+    .preview-box {
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background:
+        linear-gradient(135deg, rgba(0,234,255,0.12), transparent 24%),
+        linear-gradient(315deg, rgba(139,92,246,0.18), transparent 26%),
+        rgba(7, 12, 27, 0.82);
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 22px;
+      margin-top: 16px;
+    }
+
+    .play-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      color: #04111f;
+      font-size: 24px;
+      font-weight: 900;
+      box-shadow: 0 0 30px rgba(0, 234, 255, 0.24);
+      margin-bottom: 14px;
+    }
+
+    section {
+      margin-bottom: 26px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      max-width: 700px;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .cards-4,
+    .cards-3,
+    .cards-2 {
+      display: grid;
+      gap: 18px;
+    }
+
+    .cards-4 { grid-template-columns: repeat(4, 1fr); }
+    .cards-3 { grid-template-columns: repeat(3, 1fr); }
+    .cards-2 { grid-template-columns: repeat(2, 1fr); }
+
+    .category-card,
+    .product-card,
+    .feature-card,
+    .rank-card,
+    .faq-card,
+    .discord-card,
+    .cta-card {
+      border-radius: 26px;
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .category-card::before,
+    .product-card::before,
+    .feature-card::before,
+    .rank-card::before,
+    .faq-card::before,
+    .discord-card::before,
+    .cta-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(140deg, rgba(255,255,255,0.06), transparent 35%);
+      pointer-events: none;
+    }
+
+    .icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, rgba(0,234,255,0.16), rgba(139,92,246,0.22));
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .category-card h3,
+    .product-card h3,
+    .feature-card h3,
+    .rank-card h3,
+    .faq-card h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .category-card p,
+    .product-card p,
+    .feature-card p,
+    .rank-card p,
+    .faq-card p,
+    .discord-card p,
+    .cta-card p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .mini-tags,
+    .product-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .mini-tags span,
+    .product-tags span,
+    .product-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.05);
+    }
+
+    .product-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .product-top {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .product-price {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 26px;
+      color: #fff;
+    }
+
+    .product-badge.hot { background: rgba(255, 59, 88, 0.12); color: #ff9aaa; }
+    .product-badge.new { background: rgba(0, 234, 255, 0.12); color: #9cf8ff; }
+    .product-badge.vip { background: rgba(255, 209, 102, 0.12); color: #ffe8a3; }
+
+    .product-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+
+    .small-btn {
+      text-decoration: none;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 13px;
+      transition: 0.25s ease;
+    }
+
+    .small-btn.primary {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #04111f;
+    }
+
+    .small-btn.secondary {
+      color: #fff;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .small-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .rank-card {
+      text-align: center;
+    }
+
+    .rank-label {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .rank-basic { background: rgba(255,255,255,0.08); color: #dfe5ff; }
+    .rank-pro { background: rgba(0,234,255,0.12); color: #9cf8ff; }
+    .rank-vip { background: rgba(255,209,102,0.12); color: #ffe8a3; }
+
+    .rank-price {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 40px;
+      margin: 14px 0 8px;
+    }
+
+    .rank-list {
+      display: grid;
+      gap: 10px;
+      margin: 16px 0 20px;
+      text-align: left;
+    }
+
+    .rank-list li {
+      list-style: none;
+      color: #d8e2ff;
+      font-size: 14px;
+    }
+
+    .rank-list li::before {
+      content: "• ";
+      color: var(--cyan);
+    }
+
+    .discord-card,
+    .cta-card {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .discord-card .icon-side,
+    .cta-card .icon-side {
+      display: grid;
+      place-items: center;
+      min-height: 180px;
+      border-radius: 22px;
+      background:
+        linear-gradient(135deg, rgba(0,234,255,0.14), transparent 24%),
+        linear-gradient(315deg, rgba(139,92,246,0.16), transparent 30%),
+        rgba(7, 12, 27, 0.86);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 34px;
+      text-align: center;
+      line-height: 1.2;
+      letter-spacing: 0.04em;
+      color: #dffcff;
+    }
+
+    .faq-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 10px 0 34px;
+    }
+
+    @keyframes float {
+      from { transform: translateY(0) translateX(0) scale(1); }
+      to { transform: translateY(-18px) translateX(14px) scale(1.04); }
+    }
+
+    @media (max-width: 1100px) {
+      .hero,
+      .discord-card,
+      .cta-card {
+        grid-template-columns: 1fr;
+      }
+
+      .cards-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 860px) {
+      .navbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .nav-links {
+        justify-content: flex-start;
+      }
+
+      .cards-3,
+      .cards-2,
+      .cards-4,
+      .hero-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        width: min(100% - 16px, 1220px);
+      }
+
+      .navbar,
+      .hero-main,
+      .vip-card,
+      .preview-card,
+      .category-card,
+      .product-card,
+      .feature-card,
+      .rank-card,
+      .faq-card,
+      .discord-card,
+      .cta-card {
+        padding: 18px;
+      }
+
+      h1 {
+        font-size: 38px;
+      }
+
+      .lead {
+        font-size: 14px;
+      }
+
+      .hero-actions,
+      .product-actions {
+        flex-direction: column;
+      }
+
+      .btn,
+      .small-btn,
+      .nav-cta {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+  <div class="orb three"></div>
+
+  <div class="container">
+    <nav class="navbar glass">
+      <div class="brand">
+        <div class="brand-logo">M</div>
+        <div class="brand-text">
+          <h2>MATRIX Store</h2>
+          <p>Premium FiveM Scripts, MLOs & VIP Packs</p>
+        </div>
+      </div>
+
+      <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#categories">Categories</a>
+        <a href="#featured">Featured</a>
+        <a href="#vip">VIP Pack</a>
+        <a href="#ranks">Ranks</a>
+        <a href="#faq">FAQ</a>
+      </div>
+
+      <a href="#discord" class="nav-cta">Join Discord</a>
+    </nav>
+
+    <section class="hero" id="home">
+      <div class="hero-main glass">
+        <div class="eyebrow">⚡ Premium FiveM Marketplace</div>
+        <h1>Build Your <span>Server</span><br>Like A Brand</h1>
+        <p class="lead">
+          MATRIX Store هو واجهتك الاحترافية لبيع سكريبتات FiveM و MLOs بطريقة premium. تصميم قوي، تنظيم واضح، وواجهة كتخلي scripts ديالك يبانوا بقيمة حقيقية ويشجعو الزبون يشري مباشرة.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#featured" class="btn btn-primary">🚀 Explore Products</a>
+          <a href="#vip" class="btn btn-secondary">👑 View VIP Pack</a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat">
+            <strong>7</strong>
+            <span>Core categories: Illegal, MLO, Jobs, EMS, Admin, Police, QBcore</span>
+          </div>
+          <div class="stat">
+            <strong>VIP</strong>
+            <span>Bundle premium offer to push conversions and increase order value</span>
+          </div>
+          <div class="stat">
+            <strong>24/7</strong>
+            <span>Support-ready structure with Discord integration and sales sections</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="vip-card glass" id="vip">
+          <div class="vip-badge">👑 MATRIX VIP PACK</div>
+          <div class="vip-top">
+            <div>
+              <h3>All-in-One Bundle</h3>
+              <p>أفضل pack فالستور ديالك باش تجمع أهم السكريبتات والمابات فمنتوج واحد قوي وسهل للبيع.</p>
+            </div>
+          </div>
+
+          <div class="price-box">
+            <strong>$49</strong>
+            <span>$120</span>
+          </div>
+
+          <ul class="vip-list">
+            <li>Police MDT + Dispatch + Evidence tools</li>
+            <li>EMS System + Hospital tools</li>
+            <li>Illegal pack: Drugs + Black Market + Laundering</li>
+            <li>Jobs: Taxi + Mechanic + Delivery foundations</li>
+            <li>Admin utilities + selected MLO content</li>
+            <li>QBcore ready + updates + support access</li>
+          </ul>
+
+          <a href="#discord" class="btn btn-primary">💎 Get VIP Access</a>
+        </div>
+
+        <div class="preview-card glass">
+          <h3>Live Preview Zone</h3>
+          <p>هنا تقدر من بعد تزيد thumbnail أو video preview ديال أفضل script باش الstore يبان حي واحترافي أكثر.</p>
+          <div class="preview-box">
+            <div>
+              <div class="play-btn">▶</div>
+              <strong style="display:block; font-size:18px; margin-bottom:8px;">Advanced Police MDT Demo</strong>
+              <p>Showcase section ready for YouTube, GIF or product preview image.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="categories">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Store Categories</h2>
+          <p>تصنيف واضح كيخلي الزبون يلقى اللي بغا بسرعة، وكيعطي للستور شكل منظم وموثوق.</p>
+        </div>
+      </div>
+
+      <div class="cards-4">
+        <article class="category-card glass">
+          <div class="icon-box">🚨</div>
+          <h3>Police</h3>
+          <p>MDT, dispatch, garages, evidence systems, radar tools and police workflow scripts.</p>
+          <div class="mini-tags"><span>MDT</span><span>Dispatch</span><span>Evidence</span></div>
+        </article>
+
+        <article class="category-card glass">
+          <div class="icon-box">🏥</div>
+          <h3>EMS</h3>
+          <p>Hospital systems, injury logic, EMS jobs, treatment flows and medical interfaces.</p>
+          <div class="mini-tags"><span>Medical</span><span>Tablet</span><span>Hospital</span></div>
+        </article>
+
+        <article class="category-card glass">
+          <div class="icon-box">💼</div>
+          <h3>Jobs</h3>
+          <p>Mechanic, taxi, delivery and roleplay jobs designed for clean gameplay loops.</p>
+          <div class="mini-tags"><span>Mechanic</span><span>Taxi</span><span>Delivery</span></div>
+        </article>
+
+        <article class="category-card glass">
+          <div class="icon-box">💀</div>
+          <h3>Illegal</h3>
+          <p>Drug systems, robberies, black market logic, laundering flows and hidden economies.</p>
+          <div class="mini-tags"><span>Drugs</span><span>Robbery</span><span>Black Market</span></div>
+        </article>
+
+        <article class="category-card glass">
+          <div class="icon-box">🛠</div>
+          <h3>Admin</h3>
+          <p>Moderation tools, spectate features, logs, punishments and server management utilities.</p>
+          <div class="mini-tags"><span>Menu</span><span>Logs</span><span>Spectate</span></div>
+        </article>
+
+        <article class="category-card glass">
+          <div class="icon-box">🏠</div>
+          <h3>MLO</h3>
+          <p>Premium interiors and map assets like police stations, hospitals, labs and gang spots.</p>
+          <div class="mini-tags"><span>Police Station</span><span>Hospital</span><span>Drug Lab</span></div>
+        </article>
+
+        <article class="category-card glass">
+          <div class="icon-box">⚙</div>
+          <h3>QBcore</h3>
+          <p>Compatibility-first scripts for QBcore servers with clean configs and easy deployment.</p>
+          <div class="mini-tags"><span>Framework</span><span>Optimized</span><span>Config</span></div>
+        </article>
+
+        <article class="category-card glass">
+          <div class="icon-box">⭐</div>
+          <h3>Featured</h3>
+          <p>Best sellers, new releases and premium picks highlighted to guide more conversions.</p>
+          <div class="mini-tags"><span>Hot</span><span>New</span><span>VIP</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="featured">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Featured Products</h2>
+          <p>هنا تحط السكريبتات اللي باغي تدفعهم أكثر فالمبيعات: best sellers, new releases و VIP-only offers.</p>
+        </div>
+      </div>
+
+      <div class="cards-3">
+        <article class="product-card glass">
+          <div class="product-top">
+            <div>
+              <div class="product-badge hot">🔥 Best Seller</div>
+              <h3>Advanced Police MDT</h3>
+            </div>
+            <div class="product-price">$19</div>
+          </div>
+          <p>Modern police data terminal with player search, records, vehicles, fines and roleplay workflow tools.</p>
+          <div class="product-tags"><span>Police</span><span>QBcore</span><span>UI</span></div>
+          <div class="product-actions">
+            <a href="#" class="small-btn primary">Buy Now</a>
+            <a href="#" class="small-btn secondary">Preview</a>
+          </div>
+        </article>
+
+        <article class="product-card glass">
+          <div class="product-top">
+            <div>
+              <div class="product-badge new">⚡ New</div>
+              <h3>Drug System V2</h3>
+            </div>
+            <div class="product-price">$24</div>
+          </div>
+          <p>Complete illegal gameplay loop with harvesting, processing, selling, risks and hidden interaction zones.</p>
+          <div class="product-tags"><span>Illegal</span><span>Economy</span><span>Configurable</span></div>
+          <div class="product-actions">
+            <a href="#" class="small-btn primary">Buy Now</a>
+            <a href="#" class="small-btn secondary">Preview</a>
+          </div>
+        </article>
+
+        <article class="product-card glass">
+          <div class="product-top">
+            <div>
+              <div class="product-badge vip">👑 VIP Only</div>
+              <h3>Admin Control Panel</h3>
+            </div>
+            <div class="product-price">$17</div>
+          </div>
+          <p>Powerful moderation panel with management utilities, player controls and clear admin workflow sections.</p>
+          <div class="product-tags"><span>Admin</span><span>Tools</span><span>Control</span></div>
+          <div class="product-actions">
+            <a href="#" class="small-btn primary">Buy Now</a>
+            <a href="#" class="small-btn secondary">Preview</a>
+          </div>
+        </article>
+
+        <article class="product-card glass">
+          <div class="product-top">
+            <div>
+              <div class="product-badge hot">🔥 Popular</div>
+              <h3>EMS Tablet Suite</h3>
+            </div>
+            <div class="product-price">$15</div>
+          </div>
+          <p>Clean EMS interface for reports, patient flow, medical calls and immersive emergency roleplay actions.</p>
+          <div class="product-tags"><span>EMS</span><span>Medical</span><span>Tablet</span></div>
+          <div class="product-actions">
+            <a href="#" class="small-btn primary">Buy Now</a>
+            <a href="#" class="small-btn secondary">Preview</a>
+          </div>
+        </article>
+
+        <article class="product-card glass">
+          <div class="product-top">
+            <div>
+              <div class="product-badge new">⚡ Fresh</div>
+              <h3>Luxury Gang MLO</h3>
+            </div>
+            <div class="product-price">$22</div>
+          </div>
+          <p>Stylish interior built for gang roleplay, meetings, storage, atmosphere and premium visual identity.</p>
+          <div class="product-tags"><span>MLO</span><span>Gang</span><span>Interior</span></div>
+          <div class="product-actions">
+            <a href="#" class="small-btn primary">Buy Now</a>
+            <a href="#" class="small-btn secondary">Preview</a>
+          </div>
+        </article>
+
+        <article class="product-card glass">
+          <div class="product-top">
+            <div>
+              <div class="product-badge vip">👑 Bundle Pick</div>
+              <h3>Mechanic Job Pro</h3>
+            </div>
+            <div class="product-price">$14</div>
+          </div>
+          <p>Roleplay-ready job with service flow, repair actions, management features and immersive interaction points.</p>
+          <div class="product-tags"><span>Jobs</span><span>Mechanic</span><span>RP</span></div>
+          <div class="product-actions">
+            <a href="#" class="small-btn primary">Buy Now</a>
+            <a href="#" class="small-btn secondary">Preview</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Why MATRIX Store</h2>
+          <p>الهدف ماشي غير تبيع scripts، ولكن تبني ثقة فالبراند وتبان premium قدام الزبون من أول نظرة.</p>
+        </div>
+      </div>
+
+      <div class="cards-3">
+        <article class="feature-card glass">
+          <div class="icon-box">⚡</div>
+          <h3>Optimized Experience</h3>
+          <p>Cards, sections and pricing blocks مبنيين بطريقة كتوضح القيمة ديال كل منتوج وكتسهل القرار على المشتري.</p>
+        </article>
+        <article class="feature-card glass">
+          <div class="icon-box">🎯</div>
+          <h3>Sales-Oriented Layout</h3>
+          <p>Featured products, VIP offers, categories و call-to-actions موزعين بطريقة كتركز على التحويل والبيع.</p>
+        </article>
+        <article class="feature-card glass">
+          <div class="icon-box">🧩</div>
+          <h3>Easy To Expand</h3>
+          <p>تقدر من بعد تزيد testimonials, video demos, reviews, search, cart أو تربطها مع Tebex بسهولة.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="ranks">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">MATRIX Access Ranks</h2>
+          <p>فكرة ذكية باش تقدم options مختلفة للزبائن وتخلي VIP Pack يبان أكثر قيمة.</p>
+        </div>
+      </div>
+
+      <div class="cards-3">
+        <article class="rank-card glass">
+          <div class="rank-label rank-basic">Basic</div>
+          <h3>Community</h3>
+          <div class="rank-price">Free</div>
+          <p>Entry point for users who want to test your brand and join your support ecosystem.</p>
+          <ul class="rank-list">
+            <li>Discord community access</li>
+            <li>Free scripts section</li>
+            <li>Basic announcements</li>
+          </ul>
+          <a href="#discord" class="small-btn secondary">Join Free</a>
+        </article>
+
+        <article class="rank-card glass">
+          <div class="rank-label rank-pro">Pro</div>
+          <h3>Premium Buyer</h3>
+          <div class="rank-price">$29</div>
+          <p>Perfect for buyers who need selected premium content with updates and support access.</p>
+          <ul class="rank-list">
+            <li>Premium script access</li>
+            <li>Update eligibility</li>
+            <li>Priority ticket lane</li>
+          </ul>
+          <a href="#featured" class="small-btn primary">Go Premium</a>
+        </article>
+
+        <article class="rank-card glass">
+          <div class="rank-label rank-vip">VIP</div>
+          <h3>All Access Pack</h3>
+          <div class="rank-price">$49</div>
+          <p>Best value offer with bundle logic designed to maximize perceived value and total cart size.</p>
+          <ul class="rank-list">
+            <li>VIP Pack unlocked</li>
+            <li>Special Discord role</li>
+            <li>Priority support access</li>
+            <li>Featured buyer status</li>
+          </ul>
+          <a href="#vip" class="small-btn primary">Unlock VIP</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="discord">
+      <div class="discord-card glass">
+        <div>
+          <h2 class="section-title" style="margin-bottom:12px;">Discord Support Hub</h2>
+          <p style="margin-bottom:18px;">ضيف هاد السيكسيون باش أي واحد شرا script يلقى support بسهولة، وحتّى اللي ما شراش يدخل يشوف community ديالك ويتحمس يشري.</p>
+          <div class="mini-tags" style="margin-top:0; margin-bottom:18px;">
+            <span>Support</span>
+            <span>Tickets</span>
+            <span>Community</span>
+            <span>Announcements</span>
+          </div>
+          <a href="#" class="btn btn-primary">Join MATRIX Discord</a>
+        </div>
+        <div class="icon-side">MATRIX<br>COMMUNITY</div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">FAQ</h2>
+          <p>أسئلة مهمين باش الزبون يلقى الجواب بسرعة ومايبقاش متردد قبل ما يشري.</p>
+        </div>
+      </div>
+
+      <div class="faq-grid">
+        <article class="faq-card glass">
+          <h3>Are the scripts QBcore compatible?</h3>
+          <p>Yes, the store is structured around QBcore-ready products, and each product card can clearly mention compatibility and requirements.</p>
+        </article>
+        <article class="faq-card glass">
+          <h3>Does VIP Pack include updates?</h3>
+          <p>Yes, your VIP Pack section is already framed as a premium bundle with updates and support access to make it more attractive.</p>
+        </article>
+        <article class="faq-card glass">
+          <h3>Can I add videos and screenshots later?</h3>
+          <p>Yes, the layout is ready for preview videos, thumbnails, screenshot galleries and even testimonials or review blocks.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="cta-card glass">
+        <div>
+          <h2 class="section-title" style="margin-bottom:12px;">Ready To Launch MATRIX Store?</h2>
+          <p style="margin-bottom:18px;">هاد النسخة معمولة باش تكون base قوية بزاف. من هنا نقدر نزيدو logo حقيقي، icons، pages products مفصلين، وربط مع Tebex أو أي نظام بيع بغيتي.</p>
+          <a href="#featured" class="btn btn-primary">Start Selling</a>
+        </div>
+        <div class="icon-side">SELL<br>LIKE A PRO</div>
+      </div>
+    </section>
+
+    <footer>
+      MATRIX Store © 2026 — Premium FiveM scripts, MLOs and VIP bundles.
+    </footer>
+  </div>
+</body>
+</html>
